@@ -39,7 +39,7 @@ def main(job_ids):
     pts, extent = X.brain_points()
     w('brain_points.json', dict(points=pts, extent=extent))
 
-    vids = sorted({r['video_id'] for r in runs})
+    vids = list(dict.fromkeys(r['video_id'] for r in runs))  # first run given opens first
     w('videos.json', [meta(i) for i in vids])
     for i in vids:
         w(f'video/{i}.json', dict(meta(i), features=E.public(load_features(i))))

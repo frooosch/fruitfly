@@ -1,0 +1,296 @@
+condition,label,metric,group,mean,sd
+A,Control (movie only),total_spikes,,495969.0,764.0
+A,Control (movie only),active_neurons,,13218.5,138.5
+A,Control (movie only),mean_rate,,0.325,0.001
+A,Control (movie only),synq_drive,,0.0,0.0
+A,Control (movie only),movie_drive,,419342.648,0.0
+A,Control (movie only),group_rate,in:visual_on,1.451,0.008
+A,Control (movie only),group_rate,in:visual_off,3.022,0.0
+A,Control (movie only),group_rate,in:auditory,61.621,0.007
+A,Control (movie only),group_rate,in:touch,0.0,0.0
+A,Control (movie only),group_rate,in:warm,0.0,0.0
+A,Control (movie only),group_rate,in:cold,0.0,0.0
+A,Control (movie only),group_rate,2nd:visual,0.106,0.001
+A,Control (movie only),group_rate,2nd:auditory,1.813,0.005
+A,Control (movie only),group_rate,2nd:touch,0.123,0.002
+A,Control (movie only),group_rate,2nd:thermo,0.11,0.001
+A,Control (movie only),group_rate,integrators,0.186,0.0
+A,Control (movie only),group_rate,class:central,0.032,0.0
+A,Control (movie only),group_rate,class:visual_projection,0.014,0.0
+A,Control (movie only),group_rate,class:descending,0.173,0.002
+A,Control (movie only),group_rate,class:motor,0.002,0.0
+A,Control (movie only),evoked_at_own_stim,in:visual_on,7.025,0.069
+A,Control (movie only),evoked_at_own_stim,in:visual_off,4.556,0.054
+A,Control (movie only),evoked_at_own_stim,in:auditory,33.176,0.176
+A,Control (movie only),evoked_at_own_stim,in:touch,0.0,0.0
+A,Control (movie only),evoked_at_own_stim,in:warm,0.0,0.0
+A,Control (movie only),evoked_at_own_stim,in:cold,0.0,0.0
+A,Control (movie only),evoked_at_own_stim,2nd:visual,0.406,0.004
+A,Control (movie only),evoked_at_own_stim,2nd:auditory,1.2,0.004
+A,Control (movie only),evoked_at_own_stim,2nd:touch,0.078,0.003
+A,Control (movie only),evoked_at_own_stim,2nd:thermo,0.124,0.006
+A,Control (movie only),evoked_at_own_stim,integrators,0.238,0.002
+A,Control (movie only),evoked_at_own_stim,class:central,0.042,0.001
+A,Control (movie only),evoked_at_own_stim,class:visual_projection,0.084,0.002
+A,Control (movie only),evoked_at_own_stim,class:descending,0.211,0.001
+A,Control (movie only),evoked_at_own_stim,class:motor,0.018,0.0
+A,Control (movie only),evoked_at_movie_events,in:visual_on,7.025,0.069
+A,Control (movie only),evoked_at_movie_events,in:visual_off,4.556,0.054
+A,Control (movie only),evoked_at_movie_events,in:auditory,33.176,0.176
+A,Control (movie only),evoked_at_movie_events,in:touch,0.0,0.0
+A,Control (movie only),evoked_at_movie_events,in:warm,0.0,0.0
+A,Control (movie only),evoked_at_movie_events,in:cold,0.0,0.0
+A,Control (movie only),evoked_at_movie_events,2nd:visual,0.406,0.004
+A,Control (movie only),evoked_at_movie_events,2nd:auditory,1.2,0.004
+A,Control (movie only),evoked_at_movie_events,2nd:touch,0.078,0.003
+A,Control (movie only),evoked_at_movie_events,2nd:thermo,0.124,0.006
+A,Control (movie only),evoked_at_movie_events,integrators,0.238,0.002
+A,Control (movie only),evoked_at_movie_events,class:central,0.042,0.001
+A,Control (movie only),evoked_at_movie_events,class:visual_projection,0.084,0.002
+A,Control (movie only),evoked_at_movie_events,class:descending,0.211,0.001
+A,Control (movie only),evoked_at_movie_events,class:motor,0.018,0.0
+B,SYNQ synchronized,total_spikes,,1633741.5,10011.5
+B,SYNQ synchronized,active_neurons,,18027.5,169.5
+B,SYNQ synchronized,mean_rate,,1.071,0.007
+B,SYNQ synchronized,synq_drive,,6285.337,0.0
+B,SYNQ synchronized,movie_drive,,419342.648,0.0
+B,SYNQ synchronized,group_rate,in:visual_on,1.451,0.008
+B,SYNQ synchronized,group_rate,in:visual_off,3.022,0.0
+B,SYNQ synchronized,group_rate,in:auditory,61.621,0.007
+B,SYNQ synchronized,group_rate,in:touch,2.683,0.001
+B,SYNQ synchronized,group_rate,in:warm,33.364,0.662
+B,SYNQ synchronized,group_rate,in:cold,4.101,0.212
+B,SYNQ synchronized,group_rate,2nd:visual,0.108,0.001
+B,SYNQ synchronized,group_rate,2nd:auditory,2.709,0.002
+B,SYNQ synchronized,group_rate,2nd:touch,1.258,0.003
+B,SYNQ synchronized,group_rate,2nd:thermo,69.588,0.586
+B,SYNQ synchronized,group_rate,integrators,4.085,0.034
+B,SYNQ synchronized,group_rate,class:central,3.129,0.03
+B,SYNQ synchronized,group_rate,class:visual_projection,0.038,0.0
+B,SYNQ synchronized,group_rate,class:descending,1.367,0.008
+B,SYNQ synchronized,group_rate,class:motor,0.071,0.007
+B,SYNQ synchronized,evoked_at_own_stim,in:visual_on,7.026,0.069
+B,SYNQ synchronized,evoked_at_own_stim,in:visual_off,4.556,0.054
+B,SYNQ synchronized,evoked_at_own_stim,in:auditory,33.176,0.176
+B,SYNQ synchronized,evoked_at_own_stim,in:touch,18.561,0.022
+B,SYNQ synchronized,evoked_at_own_stim,in:warm,52.714,0.571
+B,SYNQ synchronized,evoked_at_own_stim,in:cold,-0.5,0.167
+B,SYNQ synchronized,evoked_at_own_stim,2nd:visual,0.407,0.006
+B,SYNQ synchronized,evoked_at_own_stim,2nd:auditory,2.195,0.097
+B,SYNQ synchronized,evoked_at_own_stim,2nd:touch,3.968,0.095
+B,SYNQ synchronized,evoked_at_own_stim,2nd:thermo,35.458,7.808
+B,SYNQ synchronized,evoked_at_own_stim,integrators,2.763,0.44
+B,SYNQ synchronized,evoked_at_own_stim,class:central,1.684,0.365
+B,SYNQ synchronized,evoked_at_own_stim,class:visual_projection,0.098,0.002
+B,SYNQ synchronized,evoked_at_own_stim,class:descending,1.514,0.115
+B,SYNQ synchronized,evoked_at_own_stim,class:motor,0.591,0.009
+B,SYNQ synchronized,evoked_at_movie_events,in:visual_on,7.026,0.069
+B,SYNQ synchronized,evoked_at_movie_events,in:visual_off,4.556,0.054
+B,SYNQ synchronized,evoked_at_movie_events,in:auditory,33.176,0.176
+B,SYNQ synchronized,evoked_at_movie_events,in:touch,18.561,0.022
+B,SYNQ synchronized,evoked_at_movie_events,in:warm,52.714,0.571
+B,SYNQ synchronized,evoked_at_movie_events,in:cold,-0.5,0.167
+B,SYNQ synchronized,evoked_at_movie_events,2nd:visual,0.407,0.006
+B,SYNQ synchronized,evoked_at_movie_events,2nd:auditory,2.195,0.097
+B,SYNQ synchronized,evoked_at_movie_events,2nd:touch,3.968,0.095
+B,SYNQ synchronized,evoked_at_movie_events,2nd:thermo,35.458,7.808
+B,SYNQ synchronized,evoked_at_movie_events,integrators,2.763,0.44
+B,SYNQ synchronized,evoked_at_movie_events,class:central,1.684,0.365
+B,SYNQ synchronized,evoked_at_movie_events,class:visual_projection,0.098,0.002
+B,SYNQ synchronized,evoked_at_movie_events,class:descending,1.514,0.115
+B,SYNQ synchronized,evoked_at_movie_events,class:motor,0.591,0.009
+C,SYNQ unsynchronized,total_spikes,,1056168.5,289340.5
+C,SYNQ unsynchronized,active_neurons,,18018.0,99.0
+C,SYNQ unsynchronized,mean_rate,,0.693,0.19
+C,SYNQ unsynchronized,synq_drive,,6285.337,0.0
+C,SYNQ unsynchronized,movie_drive,,419342.648,0.0
+C,SYNQ unsynchronized,group_rate,in:visual_on,1.451,0.008
+C,SYNQ unsynchronized,group_rate,in:visual_off,3.022,0.0
+C,SYNQ unsynchronized,group_rate,in:auditory,61.621,0.007
+C,SYNQ unsynchronized,group_rate,in:touch,2.567,0.023
+C,SYNQ unsynchronized,group_rate,in:warm,32.734,0.513
+C,SYNQ unsynchronized,group_rate,in:cold,4.298,0.106
+C,SYNQ unsynchronized,group_rate,2nd:visual,0.107,0.0
+C,SYNQ unsynchronized,group_rate,2nd:auditory,2.371,0.172
+C,SYNQ unsynchronized,group_rate,2nd:touch,0.919,0.147
+C,SYNQ unsynchronized,group_rate,2nd:thermo,34.754,17.401
+C,SYNQ unsynchronized,group_rate,integrators,2.179,0.962
+C,SYNQ unsynchronized,group_rate,class:central,1.545,0.796
+C,SYNQ unsynchronized,group_rate,class:visual_projection,0.026,0.006
+C,SYNQ unsynchronized,group_rate,class:descending,0.836,0.268
+C,SYNQ unsynchronized,group_rate,class:motor,0.076,0.005
+C,SYNQ unsynchronized,evoked_at_own_stim,in:visual_on,0.269,0.01
+C,SYNQ unsynchronized,evoked_at_own_stim,in:visual_off,-0.944,0.011
+C,SYNQ unsynchronized,evoked_at_own_stim,in:auditory,-4.674,0.186
+C,SYNQ unsynchronized,evoked_at_own_stim,in:touch,17.443,0.096
+C,SYNQ unsynchronized,evoked_at_own_stim,in:warm,51.643,0.214
+C,SYNQ unsynchronized,evoked_at_own_stim,in:cold,-0.833,0.167
+C,SYNQ unsynchronized,evoked_at_own_stim,2nd:visual,-0.015,0.0
+C,SYNQ unsynchronized,evoked_at_own_stim,2nd:auditory,0.349,0.086
+C,SYNQ unsynchronized,evoked_at_own_stim,2nd:touch,3.392,0.116
+C,SYNQ unsynchronized,evoked_at_own_stim,2nd:thermo,4.305,0.898
+C,SYNQ unsynchronized,evoked_at_own_stim,integrators,0.525,0.153
+C,SYNQ unsynchronized,evoked_at_own_stim,class:central,0.085,0.054
+C,SYNQ unsynchronized,evoked_at_own_stim,class:visual_projection,0.005,0.0
+C,SYNQ unsynchronized,evoked_at_own_stim,class:descending,0.577,0.142
+C,SYNQ unsynchronized,evoked_at_own_stim,class:motor,0.523,0.05
+C,SYNQ unsynchronized,evoked_at_movie_events,in:visual_on,7.025,0.069
+C,SYNQ unsynchronized,evoked_at_movie_events,in:visual_off,4.556,0.054
+C,SYNQ unsynchronized,evoked_at_movie_events,in:auditory,33.176,0.176
+C,SYNQ unsynchronized,evoked_at_movie_events,in:touch,0.0,0.0
+C,SYNQ unsynchronized,evoked_at_movie_events,in:warm,0.357,0.214
+C,SYNQ unsynchronized,evoked_at_movie_events,in:cold,0.0,0.0
+C,SYNQ unsynchronized,evoked_at_movie_events,2nd:visual,0.406,0.006
+C,SYNQ unsynchronized,evoked_at_movie_events,2nd:auditory,1.25,0.045
+C,SYNQ unsynchronized,evoked_at_movie_events,2nd:touch,0.081,0.009
+C,SYNQ unsynchronized,evoked_at_movie_events,2nd:thermo,0.229,0.178
+C,SYNQ unsynchronized,evoked_at_movie_events,integrators,0.208,0.012
+C,SYNQ unsynchronized,evoked_at_movie_events,class:central,0.029,0.009
+C,SYNQ unsynchronized,evoked_at_movie_events,class:visual_projection,0.083,0.001
+C,SYNQ unsynchronized,evoked_at_movie_events,class:descending,0.215,0.016
+C,SYNQ unsynchronized,evoked_at_movie_events,class:motor,0.023,0.005
+D,SYNQ excessive,total_spikes,,1772372.5,3858.5
+D,SYNQ excessive,active_neurons,,18316.5,126.5
+D,SYNQ excessive,mean_rate,,1.162,0.003
+D,SYNQ excessive,synq_drive,,70937.443,0.0
+D,SYNQ excessive,movie_drive,,419342.648,0.0
+D,SYNQ excessive,group_rate,in:visual_on,1.451,0.008
+D,SYNQ excessive,group_rate,in:visual_off,3.022,0.0
+D,SYNQ excessive,group_rate,in:auditory,61.621,0.007
+D,SYNQ excessive,group_rate,in:touch,50.165,0.064
+D,SYNQ excessive,group_rate,in:warm,83.279,0.656
+D,SYNQ excessive,group_rate,in:cold,10.596,0.051
+D,SYNQ excessive,group_rate,2nd:visual,0.11,0.001
+D,SYNQ excessive,group_rate,2nd:auditory,3.411,0.01
+D,SYNQ excessive,group_rate,2nd:touch,8.211,0.009
+D,SYNQ excessive,group_rate,2nd:thermo,74.408,0.212
+D,SYNQ excessive,group_rate,integrators,4.803,0.012
+D,SYNQ excessive,group_rate,class:central,3.272,0.009
+D,SYNQ excessive,group_rate,class:visual_projection,0.042,0.0
+D,SYNQ excessive,group_rate,class:descending,2.354,0.005
+D,SYNQ excessive,group_rate,class:motor,0.744,0.011
+D,SYNQ excessive,evoked_at_own_stim,in:visual_on,7.026,0.069
+D,SYNQ excessive,evoked_at_own_stim,in:visual_off,4.556,0.054
+D,SYNQ excessive,evoked_at_own_stim,in:auditory,33.176,0.176
+D,SYNQ excessive,evoked_at_own_stim,in:touch,31.913,0.435
+D,SYNQ excessive,evoked_at_own_stim,in:warm,133.857,0.143
+D,SYNQ excessive,evoked_at_own_stim,in:cold,-1.889,0.111
+D,SYNQ excessive,evoked_at_own_stim,2nd:visual,0.412,0.005
+D,SYNQ excessive,evoked_at_own_stim,2nd:auditory,2.503,0.032
+D,SYNQ excessive,evoked_at_own_stim,2nd:touch,6.3,0.149
+D,SYNQ excessive,evoked_at_own_stim,2nd:thermo,52.483,1.387
+D,SYNQ excessive,evoked_at_own_stim,integrators,3.771,0.067
+D,SYNQ excessive,evoked_at_own_stim,class:central,2.277,0.057
+D,SYNQ excessive,evoked_at_own_stim,class:visual_projection,0.105,0.001
+D,SYNQ excessive,evoked_at_own_stim,class:descending,2.099,0.012
+D,SYNQ excessive,evoked_at_own_stim,class:motor,1.709,0.1
+D,SYNQ excessive,evoked_at_movie_events,in:visual_on,7.026,0.069
+D,SYNQ excessive,evoked_at_movie_events,in:visual_off,4.556,0.054
+D,SYNQ excessive,evoked_at_movie_events,in:auditory,33.176,0.176
+D,SYNQ excessive,evoked_at_movie_events,in:touch,31.913,0.435
+D,SYNQ excessive,evoked_at_movie_events,in:warm,133.857,0.143
+D,SYNQ excessive,evoked_at_movie_events,in:cold,-1.889,0.111
+D,SYNQ excessive,evoked_at_movie_events,2nd:visual,0.412,0.005
+D,SYNQ excessive,evoked_at_movie_events,2nd:auditory,2.503,0.032
+D,SYNQ excessive,evoked_at_movie_events,2nd:touch,6.3,0.149
+D,SYNQ excessive,evoked_at_movie_events,2nd:thermo,52.483,1.387
+D,SYNQ excessive,evoked_at_movie_events,integrators,3.771,0.067
+D,SYNQ excessive,evoked_at_movie_events,class:central,2.277,0.057
+D,SYNQ excessive,evoked_at_movie_events,class:visual_projection,0.105,0.001
+D,SYNQ excessive,evoked_at_movie_events,class:descending,2.099,0.012
+D,SYNQ excessive,evoked_at_movie_events,class:motor,1.709,0.1
+S,SYNQ alone (no movie),total_spikes,,1108355.0,41680.0
+S,SYNQ alone (no movie),active_neurons,,5163.5,15.5
+S,SYNQ alone (no movie),mean_rate,,0.727,0.027
+S,SYNQ alone (no movie),synq_drive,,6285.337,0.0
+S,SYNQ alone (no movie),movie_drive,,0.0,0.0
+S,SYNQ alone (no movie),group_rate,in:visual_on,0.0,0.0
+S,SYNQ alone (no movie),group_rate,in:visual_off,0.0,0.0
+S,SYNQ alone (no movie),group_rate,in:auditory,0.0,0.0
+S,SYNQ alone (no movie),group_rate,in:touch,2.683,0.001
+S,SYNQ alone (no movie),group_rate,in:warm,33.364,0.662
+S,SYNQ alone (no movie),group_rate,in:cold,4.101,0.212
+S,SYNQ alone (no movie),group_rate,2nd:visual,0.004,0.0
+S,SYNQ alone (no movie),group_rate,2nd:auditory,0.939,0.022
+S,SYNQ alone (no movie),group_rate,2nd:touch,1.113,0.014
+S,SYNQ alone (no movie),group_rate,2nd:thermo,67.682,2.384
+S,SYNQ alone (no movie),group_rate,integrators,3.814,0.131
+S,SYNQ alone (no movie),group_rate,class:central,3.015,0.115
+S,SYNQ alone (no movie),group_rate,class:visual_projection,0.023,0.001
+S,SYNQ alone (no movie),group_rate,class:descending,1.156,0.038
+S,SYNQ alone (no movie),group_rate,class:motor,0.071,0.003
+S,SYNQ alone (no movie),evoked_at_own_stim,in:visual_on,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_own_stim,in:visual_off,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_own_stim,in:auditory,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_own_stim,in:touch,18.561,0.022
+S,SYNQ alone (no movie),evoked_at_own_stim,in:warm,52.714,0.571
+S,SYNQ alone (no movie),evoked_at_own_stim,in:cold,-0.5,0.167
+S,SYNQ alone (no movie),evoked_at_own_stim,2nd:visual,0.003,0.001
+S,SYNQ alone (no movie),evoked_at_own_stim,2nd:auditory,0.977,0.263
+S,SYNQ alone (no movie),evoked_at_own_stim,2nd:touch,3.87,0.29
+S,SYNQ alone (no movie),evoked_at_own_stim,2nd:thermo,23.938,18.542
+S,SYNQ alone (no movie),evoked_at_own_stim,integrators,1.871,1.163
+S,SYNQ alone (no movie),evoked_at_own_stim,class:central,1.082,0.942
+S,SYNQ alone (no movie),evoked_at_own_stim,class:visual_projection,0.013,0.008
+S,SYNQ alone (no movie),evoked_at_own_stim,class:descending,1.122,0.379
+S,SYNQ alone (no movie),evoked_at_own_stim,class:motor,0.555,0.045
+S,SYNQ alone (no movie),evoked_at_movie_events,in:visual_on,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_movie_events,in:visual_off,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_movie_events,in:auditory,0.0,0.0
+S,SYNQ alone (no movie),evoked_at_movie_events,in:touch,18.561,0.022
+S,SYNQ alone (no movie),evoked_at_movie_events,in:warm,52.714,0.571
+S,SYNQ alone (no movie),evoked_at_movie_events,in:cold,-0.5,0.167
+S,SYNQ alone (no movie),evoked_at_movie_events,2nd:visual,0.003,0.001
+S,SYNQ alone (no movie),evoked_at_movie_events,2nd:auditory,0.977,0.263
+S,SYNQ alone (no movie),evoked_at_movie_events,2nd:touch,3.87,0.29
+S,SYNQ alone (no movie),evoked_at_movie_events,2nd:thermo,23.938,18.542
+S,SYNQ alone (no movie),evoked_at_movie_events,integrators,1.871,1.163
+S,SYNQ alone (no movie),evoked_at_movie_events,class:central,1.082,0.942
+S,SYNQ alone (no movie),evoked_at_movie_events,class:visual_projection,0.013,0.008
+S,SYNQ alone (no movie),evoked_at_movie_events,class:descending,1.122,0.379
+S,SYNQ alone (no movie),evoked_at_movie_events,class:motor,0.555,0.045
+B-A,,latency_ms,in:visual_on,,
+B-A,,latency_ms,in:visual_off,,
+B-A,,latency_ms,in:auditory,,
+B-A,,latency_ms,in:touch,0.0,
+B-A,,latency_ms,in:warm,0.0,
+B-A,,latency_ms,in:cold,,
+B-A,,latency_ms,2nd:visual,,
+B-A,,latency_ms,2nd:auditory,10.0,
+B-A,,latency_ms,2nd:touch,10.0,
+B-A,,latency_ms,2nd:thermo,10.0,
+B-A,,latency_ms,integrators,10.0,
+B-A,,latency_ms,class:central,110.0,
+B-A,,latency_ms,class:visual_projection,,
+B-A,,latency_ms,class:descending,10.0,
+B-A,,latency_ms,class:motor,20.0,
+B-C,,sync_effect_hz,in:visual_on,0.001,
+B-C,,sync_effect_hz,in:visual_off,0.0,
+B-C,,sync_effect_hz,in:auditory,0.0,
+B-C,,sync_effect_hz,in:touch,18.561,
+B-C,,sync_effect_hz,in:warm,52.357,
+B-C,,sync_effect_hz,in:cold,-0.5,
+B-C,,sync_effect_hz,2nd:visual,0.001,
+B-C,,sync_effect_hz,2nd:auditory,0.944,
+B-C,,sync_effect_hz,2nd:touch,3.887,
+B-C,,sync_effect_hz,2nd:thermo,35.229,
+B-C,,sync_effect_hz,integrators,2.555,
+B-C,,sync_effect_hz,class:central,1.655,
+B-C,,sync_effect_hz,class:visual_projection,0.014,
+B-C,,sync_effect_hz,class:descending,1.299,
+B-C,,sync_effect_hz,class:motor,0.568,
+B vs A+S,,integration_index,in:visual_on,0.0,0.0
+B vs A+S,,integration_index,in:visual_off,0.0,0.0
+B vs A+S,,integration_index,in:auditory,0.0,0.0
+B vs A+S,,integration_index,in:touch,0.0,0.0
+B vs A+S,,integration_index,in:warm,0.0,0.0
+B vs A+S,,integration_index,in:cold,0.0,0.0
+B vs A+S,,integration_index,2nd:visual,-0.003,0.006
+B vs A+S,,integration_index,2nd:auditory,0.017,0.077
+B vs A+S,,integration_index,2nd:touch,0.009,0.051
+B vs A+S,,integration_index,2nd:thermo,2.015,1.999
+B vs A+S,,integration_index,integrators,0.715,0.736
+B vs A+S,,integration_index,class:central,3.127,3.135
+B vs A+S,,integration_index,class:visual_projection,0.019,0.046
+B vs A+S,,integration_index,class:descending,0.208,0.257
+B vs A+S,,integration_index,class:motor,0.037,0.066

@@ -10,6 +10,7 @@ The movie's Poisson draws are identical in every condition for a given trial see
 every channel is always present, with zero rate when off), so differences between conditions come from SYNQ alone.
 """
 import base64
+import subprocess
 import json
 import os
 import time
@@ -300,6 +301,14 @@ def brain_points():
 
 
 # ------------------------------------------------------------------ entry point
+def fast_cores():
+    """Performance cores only. Apple Silicon efficiency cores run this ~3x slower and just add heat and fan noise."""
+    try:
+        return int(subprocess.run(['sysctl', '-n', 'hw.perflevel0.physicalcpu'], capture_output=True, text=True, check=True).stdout)
+    except Exception:  # not macOS
+        return max(1, (os.cpu_count() or 2) // 2)
+
+
 def run(feat_full, events, params=None, conditions='ABCDS', progress=lambda f, msg='': None, workers=None):
     prm = {**DEFAULTS, **(params or {})}
     fps = feat_full['fps']
@@ -324,7 +333,7 @@ def run(feat_full, events, params=None, conditions='ABCDS', progress=lambda f, m
     cmds_c = shifted(cmds, prm['shift_s_used'], dur)
     prm['vib_C'], prm['temp_C'] = np.roll(vib, prm['shift_bins']), np.roll(temp, prm['shift_bins'])
     jobs = [(c, t, feat, vib, temp, prm) for t in range(int(prm['trials'])) for c in conditions]
-    workers = workers or min(len(jobs), os.cpu_count() or 4)
+    workers = workers or min(len(jobs), fast_cores())
     progress(0.02, f'running {len(jobs)} whole-brain simulations, {workers} in parallel (~{dur * 3.5 * 1.6 * -(-len(jobs) // workers) / 60:.0f} min)')
     res = []
     with ProcessPoolExecutor(max_workers=workers) as ex:

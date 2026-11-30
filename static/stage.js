@@ -5,6 +5,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+// skip GPU work while a 3D view is scrolled out of sight
+function onScreen(canvas) {
+  const st = { v: true };
+  new IntersectionObserver(([e]) => { st.v = e.isIntersecting; }).observe(canvas);
+  return st;
+}
+
 function fit(renderer, camera, canvas) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return;
@@ -137,9 +144,10 @@ export function createStage(canvas, video, label) {
   scene.add(fly);
   const band = buildBand(frontLeftLeg); fly.add(band.g);
 
-  const st = { vib: 0, temp: 0, lum: 0.3, on: true };
+  const st = { vib: 0, temp: 0, lum: 0.3, on: true }, vis = onScreen(canvas);
   let phase = 0, last = performance.now();
   function frame_() {
+    if (!vis.v) { last = performance.now(); requestAnimationFrame(frame_); return; }
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
     fit(renderer, camera, canvas);
     const vib = st.on ? st.vib : 0, temp = st.on ? st.temp : 0;
@@ -199,7 +207,8 @@ export function createBrain(canvas, b64, extent) {
   const active = new THREE.Points(ageo, new THREE.PointsMaterial({ size: 2.4, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, depthTest: false })); // transparent so renderOrder puts it after the base cloud
   active.frustumCulled = false; active.renderOrder = 1; scene.add(active);
 
-  function frame_() { fit(renderer, camera, canvas); controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame_); }
+  const vis = onScreen(canvas);
+  function frame_() { if (vis.v) { fit(renderer, camera, canvas); controls.update(); renderer.render(scene, camera); } requestAnimationFrame(frame_); }
   requestAnimationFrame(frame_);
   return {
     // idx: neuron indices that spiked in this bin, counts: spikes per neuron
