@@ -1,0 +1,1 @@
+[{"job_id": "778260a32a01", "video_id": "da2c291c791a", "video_name": "synthetic_test_scene.mp4", "created": "2026-11-30 14:18:27", "params": {"model": "stabilized", "trials": 2, "max_seconds": 20.0, "t_start": 0, "intensity": 1}}]

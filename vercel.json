@@ -1,0 +1,14 @@
+{
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/meta", "destination": "/snap/meta.json" },
+    { "source": "/api/videos", "destination": "/snap/videos.json" },
+    { "source": "/api/video/:id", "destination": "/snap/video/:id.json" },
+    { "source": "/api/results", "destination": "/snap/results.json" },
+    { "source": "/api/results/:file", "destination": "/snap/results/:file" },
+    { "source": "/api/brain_points", "destination": "/snap/brain_points.json" },
+    { "source": "/media/:id", "destination": "/snap/media/:id.mp4" }
+  ]
+}

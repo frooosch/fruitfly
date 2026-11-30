@@ -59,9 +59,9 @@
     <div class="block-h"><span class="step">1</span><div><h2>Choose a scene</h2><p class="muted">Upload a clip or paste a link. The movie is analysed for sound, motion and light, and story cues are suggested.</p></div></div>
     <div class="row gap wrap">
       <select id="videoSelect" aria-label="Video"></select>
-      <label class="btn" for="upload">Upload video</label>
+      <label class="btn live-only" for="upload">Upload video</label>
       <input type="file" id="upload" accept="video/*" hidden>
-      <form id="urlForm" class="row gap"><input id="urlIn" type="url" placeholder="Paste a YouTube or video link" aria-label="Video link" required><button class="btn">Load link</button></form>
+      <form id="urlForm" class="row gap live-only"><input id="urlIn" type="url" placeholder="Paste a YouTube or video link" aria-label="Video link" required><button class="btn">Load link</button></form>
     </div>
     <div class="grid-2">
       <div class="player"><video id="video" controls playsinline preload="auto"></video>
@@ -70,7 +70,7 @@
         <h3>Story cues <span class="muted">· when the band reacts</span></h3>
         <div class="row gap"><select id="newType"></select><button id="addEvent" class="btn">Add at playhead</button></div>
         <div class="tablewrap"><table id="eventTable"><thead><tr><th>Cue</th><th>Start s</th><th>End s</th><th>Strength</th><th></th><th></th></tr></thead><tbody></tbody></table></div>
-        <div class="row gap"><button id="autoEvents" class="btn ghost">Reset to suggestions</button><button id="saveEvents" class="btn ghost">Save cues</button></div>
+        <div class="row gap"><button id="autoEvents" class="btn ghost">Reset to suggestions</button><button id="saveEvents" class="btn ghost live-only">Save cues</button></div>
       </div>
     </div>
   </section>
@@ -92,7 +92,8 @@
         <label>Out-of-sync shift (s) <input id="pShift" type="number" step="0.5" placeholder="random"></label>
       </div>
     </details>
-    <button id="runBtn" class="btn primary wide">Run experiment</button>
+    <button id="runBtn" class="btn primary wide live-only">Run experiment</button>
+    <p id="demoNote" class="status" hidden>This is an online demo showing a precomputed run. Running new simulations and analysing your own videos needs the full lab on your computer: see the README on GitHub.</p>
     <div id="progress" class="progress" hidden><div></div><span></span></div>
     <p class="muted small" id="runInfo"></p>
   </section>

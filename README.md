@@ -41,6 +41,19 @@ Self-checks (each fails loudly if the logic breaks):
 Performance on an Apple M4 laptop: about 3.5 s of CPU per simulated second for the whole brain. The default run
 (20 s window × 5 conditions × 2 seeds) takes about 3–4 minutes on 8 cores. The window can be up to 60 s and 5 seeds.
 
+## Online demo (Vercel)
+
+Vercel and similar hosts can only serve static files, so they cannot run the simulation. `public/` holds a read-only
+copy of the dashboard with precomputed runs; `vercel.json` points Vercel at it. Upload and Run are hidden there.
+To refresh it after new runs:
+
+```bash
+.venv/bin/python export_static.py                 # the synthetic sample run
+.venv/bin/python export_static.py <job_id> ...    # chosen runs (only publish videos you have the rights to)
+```
+
+Then commit `public/` and push. Vercel redeploys on its own.
+
 ## 1. Research summary: which models are usable
 
 | Resource | What it is | Use here |

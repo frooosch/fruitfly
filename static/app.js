@@ -91,6 +91,10 @@ function b64(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for
 // ---------------------------------------------------------------- init / videos
 async function init() {
   S.meta = await api('/api/meta');
+  if (S.meta.static) { // hosted demo: no server, only precomputed runs
+    document.querySelectorAll('.live-only').forEach((e) => { e.hidden = true; });
+    $('#demoNote').hidden = false;
+  }
   $('#newType').innerHTML = Object.entries(S.meta.event_types).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
   $('#condSeg').innerHTML = CONDS.map((c) => `<button role="tab" data-c="${c}"><span class="k">${c}</span>${COND[c].name}</button>`).join('');
   $('#condSeg').onclick = (e) => { const c = e.target.closest('button')?.dataset.c; if (c) setView(c); };
@@ -187,7 +191,7 @@ $('#addEvent').onclick = () => {
 };
 $('#autoEvents').onclick = async () => { const v = await api('/api/video/' + S.video.id); S.events = v.events.filter((e) => e.source === 'auto'); renderEvents(); drawTimeline(); };
 $('#saveEvents').onclick = saveEvents;
-async function saveEvents() { if (S.video) await api(`/api/video/${S.video.id}/events`, { method: 'POST', body: JSON.stringify(S.events) }); }
+async function saveEvents() { if (S.video && !S.meta.static) await api(`/api/video/${S.video.id}/events`, { method: 'POST', body: JSON.stringify(S.events) }); }
 
 // ---------------------------------------------------------------- transport / timeline
 const video = $('#video');
