@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.claude/
+.DS_Store
+# connectome downloads (see README), uploaded videos and run results stay local
+data/

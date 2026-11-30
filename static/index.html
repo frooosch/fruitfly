@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYNQ Neural Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#stage"><span class="logo">SYNQ</span><span class="sub">Neural Lab</span></a>
+  <nav><a href="#scene">1 Scene</a><a href="#experiment">2 Experiment</a><a href="#results">3 Results</a><a href="#methods">Methods</a></nav>
+  <select id="runSelect" aria-label="Saved results"></select>
+</header>
+
+<main>
+  <!-- STAGE -->
+  <section id="stage" class="stage">
+    <div class="stage-main">
+      <canvas id="fly3d" aria-label="3D view: a fruit fly wearing the SYNQ band watches the movie"></canvas>
+      <div class="hud tl"><span class="eyebrow">Viewing</span><b id="hudCond">Band in sync</b><span id="hudCondSub" class="muted small"></span></div>
+      <dl class="hud tr">
+        <div><dt>Vibration</dt><dd id="roVib">0%</dd></div>
+        <div><dt>Pattern</dt><dd id="roPattern">—</dd></div>
+        <div><dt>Skin temp</dt><dd id="roTemp">±0.0 °C</dd></div>
+      </dl>
+      <div class="hud bl"><span class="eyebrow">Story cue</span><b id="hudEvent">—</b></div>
+      <div class="hud br muted small">drag to look around</div>
+      <div id="bandLabel" class="band-label"><span>SYNQ band</span></div>
+      <div id="stageMsg" class="stage-msg" hidden>The 3D view loads three.js from the internet. Check your connection and reload.</div>
+    </div>
+    <div class="stage-side">
+      <div class="eyebrow">Fly brain · simulated</div>
+      <div class="big mono" id="brainCount">—</div>
+      <div class="muted small" id="brainSub">run the experiment to see spikes</div>
+      <canvas id="brain3d" aria-label="3D brain: every dot is one neuron, lit when it spikes"></canvas>
+      <p class="muted small">Every dot is one of 139k real neurons, placed where it sits in the brain. Lit dots are spiking in the simulation at this moment (250 ms bins).</p>
+    </div>
+    <div class="transport">
+      <button id="playBtn" class="play" aria-label="Play">▶</button>
+      <span id="clock" class="mono">0:00</span>
+      <canvas id="timeline" height="56" aria-label="Movie timeline with story cues; click to seek"></canvas>
+    </div>
+    <div class="cond-bar">
+      <div class="seg" id="condSeg" role="tablist" aria-label="Condition to view"></div>
+      <p id="condExplain" class="muted small"></p>
+    </div>
+  </section>
+
+  <div id="uploadStatus" class="status" hidden></div>
+
+  <!-- 1 SCENE -->
+  <section id="scene" class="block">
+    <div class="block-h"><span class="step">1</span><div><h2>Choose a scene</h2><p class="muted">Upload a clip or paste a link. The movie is analysed for sound, motion and light, and story cues are suggested.</p></div></div>
+    <div class="row gap wrap">
+      <select id="videoSelect" aria-label="Video"></select>
+      <label class="btn" for="upload">Upload video</label>
+      <input type="file" id="upload" accept="video/*" hidden>
+      <form id="urlForm" class="row gap"><input id="urlIn" type="url" placeholder="Paste a YouTube or video link" aria-label="Video link" required><button class="btn">Load link</button></form>
+    </div>
+    <div class="grid-2">
+      <div class="player"><video id="video" controls playsinline preload="auto"></video>
+        <div id="noVideo" class="empty">No video yet. Everything runs on this computer.</div></div>
+      <div>
+        <h3>Story cues <span class="muted">· when the band reacts</span></h3>
+        <div class="row gap"><select id="newType"></select><button id="addEvent" class="btn">Add at playhead</button></div>
+        <div class="tablewrap"><table id="eventTable"><thead><tr><th>Cue</th><th>Start s</th><th>End s</th><th>Strength</th><th></th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="row gap"><button id="autoEvents" class="btn ghost">Reset to suggestions</button><button id="saveEvents" class="btn ghost">Save cues</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 EXPERIMENT -->
+  <section id="experiment" class="block">
+    <div class="block-h"><span class="step">2</span><div><h2>Run the experiment</h2><p class="muted">The same scene is played to the simulated brain five times, each with a different band setting. Comparing them shows what the band adds.</p></div></div>
+    <div class="cond-cards" id="condCards"></div>
+    <div class="form">
+      <label>Start at (s) <input id="pStart" type="number" min="0" step="0.5" value="0"></label>
+      <label>Length (s) <input id="pLen" type="number" min="2" max="60" step="1" value="20"></label>
+      <label>Repeats <input id="pTrials" type="number" min="1" max="5" value="2"></label>
+      <label>Band strength <span class="row gap"><input id="pInt" type="range" min="0.2" max="2" step="0.1" value="1"><output id="pIntO" class="mono">1.0×</output></span></label>
+    </div>
+    <details class="adv"><summary>Advanced settings</summary>
+      <div class="form">
+        <label>Brain model <select id="pModel"><option value="stabilized">Stabilized (default)</option><option value="shiu2024">Shiu et al. 2024 (original)</option></select></label>
+        <label>"Too strong" multiplier <input id="pEx" type="number" min="1" max="5" step="0.5" value="2.5"></label>
+        <label>Out-of-sync shift (s) <input id="pShift" type="number" step="0.5" placeholder="random"></label>
+      </div>
+    </details>
+    <button id="runBtn" class="btn primary wide">Run experiment</button>
+    <div id="progress" class="progress" hidden><div></div><span></span></div>
+    <p class="muted small" id="runInfo"></p>
+  </section>
+
+  <!-- 3 RESULTS -->
+  <section id="results" class="block">
+    <div class="block-h"><span class="step">3</span><div><h2>What happened</h2><p class="muted">Everything below comes from the spiking simulation. It describes modelled fly circuits, not human feelings.</p></div>
+      <div class="row gap push"><a id="dlJson" class="btn ghost">JSON</a><a id="dlCsv" class="btn ghost">CSV</a></div></div>
+    <div id="noResults" class="empty">Run the experiment to see results.</div>
+    <div id="resultBody" hidden>
+      <div class="findings" id="findings"></div>
+      <div class="charts">
+        <figure class="chart-card wide">
+          <figcaption><b>Activity over time</b><select id="groupSelect" aria-label="Brain area"></select></figcaption>
+          <canvas id="rates" class="chart" height="240"></canvas><div class="legend" id="ratesLegend"></div>
+          <p class="muted small">Average firing rate of the chosen neurons in each setting. The vertical line follows the movie.</p>
+        </figure>
+        <figure class="chart-card">
+          <figcaption><b>Response to story moments</b></figcaption>
+          <canvas id="ela" class="chart" height="220"></canvas><div class="legend" id="elaLegend"></div>
+          <p class="muted small" id="elaName"></p>
+        </figure>
+        <figure class="chart-card">
+          <figcaption><b>Average activity by brain area</b></figcaption>
+          <canvas id="bars" class="chart" height="220"></canvas>
+          <p class="muted small">Each area has its own scale. Thin lines show spread across repeats.</p>
+        </figure>
+      </div>
+      <details class="adv"><summary>Spike raster</summary>
+        <p class="muted small">Every tick is one spike. A fixed sample of neurons per area, picked from wiring, not activity (first repeat).</p>
+        <canvas id="raster" class="chart" height="320"></canvas></details>
+      <details class="adv"><summary>All numbers</summary><div class="tablewrap"><table id="metricTable"></table></div></details>
+    </div>
+  </section>
+
+  <!-- METHODS -->
+  <section id="methods" class="block">
+    <details class="adv"><summary>Methods and limitations</summary>
+    <div class="grid-2 methods">
+      <div><h3>Grounded in science</h3><ul>
+        <li>Wiring: FlyWire v783 whole-brain connectome, 138,639 neurons, 15.1M connections (Dorkenwald et al. 2024; Schlegel et al. 2024).</li>
+        <li>Neuron model: Shiu et al. 2024 leaky integrate-and-fire model, ported to NumPy and checked against their sugar→MN9 result.</li>
+        <li>Inputs go into real cell types: ON (Mi1, Tm3) and OFF (Tm1, Tm2) visual columns, Johnston's organ hearing neurons, head bristle touch neurons (left side), and antennal hot (TRN_VP2) and cold (TRN_VP3a/b) cells.</li>
+        <li>Temperature cells respond mostly to <i>change</i> (Gallio et al. 2011), so they are driven by how fast the band heats or cools.</li>
+        <li>All five settings get identical movie input per repeat, so differences come from the band alone.</li>
+      </ul></div>
+      <div><h3>Engineering approximations</h3><ul>
+        <li>Movie → fly input: brightness change per patch, sound envelope (100–1000 Hz), rate coding.</li>
+        <li>Coarse screen layout (9×16 grid). The fly's eye optics are ignored.</li>
+        <li>The wrist is mapped onto head bristles (flies have no wrist). Vibration frequency is shown but not modelled.</li>
+        <li>The heating pad is a simple 1.5 s lag. All gains are fixed and saved with each result.</li>
+        <li>The <i>stabilized</i> model uses literature-verified transmitters, gives modulators no fast effect, and adds adaptation; without these, the published model runs away after heat input.</li>
+        <li>The 3D fly and band are illustrations. Fly activity says nothing about human immersion, emotion or addiction.</li>
+      </ul></div>
+    </div>
+    <p class="muted small" id="validation"></p>
+    </details>
+  </section>
+</main>
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
