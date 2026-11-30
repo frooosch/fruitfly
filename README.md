@@ -54,6 +54,9 @@ To refresh it after new runs:
 
 Then commit `public/` and push. Vercel redeploys on its own.
 
+Demo clips: a synthetic test scene (made for this project), "WTF Boom", and a 22 s excerpt from *Sintel*
+(© copyright Blender Foundation | durian.blender.org, licensed CC BY 3.0; excerpt re-encoded, no other changes).
+
 ## 1. Research summary: which models are usable
 
 | Resource | What it is | Use here |
