@@ -12,15 +12,16 @@ const COND = {
   D: { name: 'Band too strong', what: 'Movie + band turned up, with a constant background buzz.' },
   S: { name: 'Band only', what: 'Band signal without the movie. Needed to test whether the two add up.' },
 };
-// monochrome: conditions differ by grey level, line style and letter labels
+// conditions: 3 validated hues (dataviz dark palette, all-pairs CVD-safe) for the band settings, two greys for the
+// baselines; line dashes and letters stay as a second cue
 const CS = {
   A: { c: '#8c8c8c', dash: [5, 4], w: 1.6 },
-  B: { c: '#ffffff', dash: [], w: 2.6 },
-  C: { c: '#8c8c8c', dash: [1.5, 3.5], w: 2 },
-  D: { c: '#cfcfcf', dash: [10, 3, 2, 3], w: 1.6 },
-  S: { c: '#5a5a5a', dash: [], w: 1.6 },
+  B: { c: '#3987e5', dash: [], w: 2.6 },
+  C: { c: '#d95926', dash: [1.5, 3.5], w: 2 },
+  D: { c: '#199e70', dash: [10, 3, 2, 3], w: 1.8 },
+  S: { c: '#d0d0d0', dash: [], w: 1.4 },
 };
-const BARFILL = { A: '#7a7a7a', B: '#f2f2f2', C: '#4a4a4a', D: '#b8b8b8', S: '#2c2c2c' };
+const BARFILL = { A: '#6e6e6e', B: '#3987e5', C: '#d95926', D: '#199e70', S: '#c8c8c8' };
 const GROUP_NAMES = {
   'in:visual_on': 'Eye input · ON (Mi1, Tm3)', 'in:visual_off': 'Eye input · OFF (Tm1, Tm2)', 'in:auditory': 'Ear input (Johnston’s organ)',
   'in:touch': 'Touch input (band)', 'in:warm': 'Hot-sensing input (band)', 'in:cold': 'Cold-sensing input (band)',
@@ -96,9 +97,9 @@ async function init() {
     $('#demoNote').hidden = false;
   }
   $('#newType').innerHTML = Object.entries(S.meta.event_types).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
-  $('#condSeg').innerHTML = CONDS.map((c) => `<button role="tab" data-c="${c}"><span class="k">${c}</span>${COND[c].name}</button>`).join('');
+  $('#condSeg').innerHTML = CONDS.map((c) => `<button role="tab" data-c="${c}"><span class="k" style="color:${CS[c].c}">${c}</span>${COND[c].name}</button>`).join('');
   $('#condSeg').onclick = (e) => { const c = e.target.closest('button')?.dataset.c; if (c) setView(c); };
-  $('#condCards').innerHTML = CONDS.map((c) => `<div class="cond-card"><div class="top"><span class="letter">${c}</span><b>${COND[c].name}</b></div>
+  $('#condCards').innerHTML = CONDS.map((c) => `<div class="cond-card"><div class="top"><span class="letter" style="border-color:${CS[c].c};color:${CS[c].c}">${c}</span><b>${COND[c].name}</b></div>
     <p>${COND[c].what}</p>${swatch(c)}</div>`).join('');
   const v = S.meta.validation;
   if (v) $('#validation').textContent = `Model check (sugar taste neurons at 100 Hz → feeding motor neuron MN9, Shiu et al. 2024): original ${v.shiu2024.mn9_hz} Hz / ${v.shiu2024.active} active neurons; stabilized ${v.stabilized.mn9_hz} Hz / ${v.stabilized.active} active. After 1 s of hot-cell input stops, the original model still produces ${v.shiu2024.spikes_after_thermo_offset.toLocaleString()} spikes (runaway) and the stabilized one ${v.stabilized.spikes_after_thermo_offset}.`;
@@ -451,7 +452,6 @@ function drawBars() {
     vals.forEach((v, ci) => {
       const x = bx0 + ci * (bw + 3), c = conds[ci];
       ctx.fillStyle = BARFILL[c]; ctx.beginPath(); ctx.roundRect(x, Y(v.mean), bw, Math.max(0, y1 - Y(v.mean)), [Math.min(3, bw / 2), Math.min(3, bw / 2), 0, 0]); ctx.fill();
-      if (c === 'S') { ctx.strokeStyle = '#555'; ctx.stroke(); }
       if (v.sd > 0) { ctx.strokeStyle = css('--ink-2'); ctx.beginPath(); ctx.moveTo(x + bw / 2, Y(Math.max(0, v.mean - v.sd))); ctx.lineTo(x + bw / 2, Y(v.mean + v.sd)); ctx.stroke(); }
       ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.fillText(c, x + bw / 2, y1 + 12);
       hits.push({ x, x2: x + bw + 3, y: py, y2: py + ph, g, c, v });

@@ -71,7 +71,7 @@ input[type=range] { accent-color: var(--ink); flex: 1; }
   cursor: pointer; white-space: nowrap; }
 .seg button .k { font-family: "JetBrains Mono", monospace; color: var(--muted); margin-right: 6px; }
 .seg button:hover { color: var(--ink); }
-.seg button[aria-selected=true] { background: var(--ink); color: var(--bg); } .seg button[aria-selected=true] .k { color: #555; }
+.seg button[aria-selected=true] { background: var(--ink); color: var(--bg); } .seg button[aria-selected=true] .k { filter: brightness(.75); }
 .seg button:disabled { opacity: .35; cursor: default; }
 @media (max-width: 1000px) {
   .stage { grid-template-columns: minmax(0, 1fr); }
