@@ -35,7 +35,7 @@ function stripeTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-function buildFly() {
+export function buildFly() {
   const fly = new THREE.Group();
   const body = new THREE.MeshPhysicalMaterial({ color: 0xd6d6d6, roughness: 0.6, sheen: 1, sheenRoughness: 0.5, sheenColor: 0xffffff });
   const eye = new THREE.MeshPhysicalMaterial({ color: 0x141414, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.2, flatShading: true });

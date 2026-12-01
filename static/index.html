@@ -14,7 +14,7 @@
 <body>
 <header>
   <a class="brand" href="#stage"><span class="logo">SYNQ</span><span class="sub">Neural Lab</span></a>
-  <nav><a href="#scene">1 Scene</a><a href="#experiment">2 Experiment</a><a href="#results">3 Results</a><a href="#methods">Methods</a></nav>
+  <nav><a href="#scene">1 Scene</a><a href="#experiment">2 Experiment</a><a href="#results">3 Results</a><a href="#world">4 Game</a><a href="#methods">Methods</a></nav>
   <select id="runSelect" aria-label="Saved results"></select>
 </header>
 
@@ -129,6 +129,47 @@
     </div>
   </section>
 
+  <!-- 4 BLOCK WORLD -->
+  <section id="world" class="block">
+    <div class="block-h"><span class="step">4</span><div><h2>The brain plays: block-world survival</h2><p class="muted">Mobs chase the fly, lava burns. Every 50 ms the game is drawn into the fly's eyes, the simulated brain runs, and a trained read-out turns its activity into moves: steer and dodge-jump. Same player with the band off and on.</p></div></div>
+    <div class="world-wrap">
+      <div class="world-main">
+        <canvas id="world3d" aria-label="3D block world: the fly dodges mobs and lava"></canvas>
+        <div class="hud tl"><span class="eyebrow">Viewing</span><b id="wCond">Band off</b><div id="wHearts" class="hearts" aria-label="Hearts"></div></div>
+        <div class="hud wev" id="wEvent"></div>
+        <div id="wOver" class="game-over" hidden></div>
+        <div id="worldMsg" class="stage-msg" hidden></div>
+      </div>
+      <div class="world-side">
+        <div class="eyebrow">Fly brain · simulated</div>
+        <div class="big mono" id="wSpk">—</div>
+        <div class="muted small">spikes in the last 50 ms</div>
+        <canvas id="wBrain" aria-label="3D brain: lit dots are spiking neurons"></canvas>
+        <div class="eyebrow">What the fly sees · 9×16</div>
+        <canvas id="wEye" width="16" height="9" aria-label="Brightness the fly's eyes receive"></canvas>
+        <dl class="wstats">
+          <div><dt>Move</dt><dd id="wTurn" class="mono">—</dd></div>
+          <div><dt>Band</dt><dd id="wBand" class="mono">—</dd></div>
+        </dl>
+      </div>
+      <div class="transport">
+        <button id="wPlay" class="play" aria-label="Play">▶</button>
+        <span id="wClock" class="mono">0:00</span>
+        <input id="wTime" type="range" min="0" value="0" step="1" aria-label="Replay time">
+      </div>
+      <div class="cond-bar"><div class="seg" id="wSeg" role="tablist" aria-label="Game to replay"></div>
+        <p class="muted small" id="wExplain"></p></div>
+    </div>
+    <div class="findings" id="wScore"></div>
+    <details class="adv"><summary>How the fly plays, and what it does not show</summary><ul class="muted small">
+      <li>The brain's wiring and neuron model are fixed. Nothing in the brain learns.</li>
+      <li>The player is a <b>trained read-out</b>, like a brain–computer interface: a scripted player showed good moves while the brain watched the game, then a linear decoder learned to predict those moves from the activity of neurons downstream of the eyes and band (never from the input neurons themselves). One correction round followed, where the decoder played and the scripted player labelled its mistakes.</li>
+      <li>Eyes: the game is rendered into the same 9×16 brightness grid as the movie lab (about 270° wide). Mobs are dark cubes. Walking pace is fixed; the fly only steers and jumps.</li>
+      <li>Band on: buzzes when a mob hits, warms up as the fly gets close to lava. Band off: the brain only sees. The same decoder plays both.</li>
+      <li>This shows that the simulated brain's activity carries enough about the game to steer by. It says nothing about fear, fun or wanting to win.</li>
+    </ul><p class="muted small" id="wParams"></p></details>
+  </section>
+
   <!-- METHODS -->
   <section id="methods" class="block">
     <details class="adv"><summary>Methods and limitations</summary>
@@ -155,5 +196,6 @@
 </main>
 <div id="tip" class="tip" hidden></div>
 <script type="module" src="app.js"></script>
+<script type="module" src="world.js"></script>
 </body>
 </html>

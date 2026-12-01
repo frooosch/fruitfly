@@ -90,32 +90,56 @@ class Brain:
 
         Returns spike step indices and full-brain neuron indices (int32 arrays).
         """
-        p, N = self.p, self.N
+        drv = np.concatenate([np.asarray(i) for i, _ in channels])
+        rates = np.concatenate([np.asarray(r, np.float32) for _, r in channels], axis=1)  # [n_bins, n_driven]
+        st = self.stream(drv, seed)
+        n_bins = int(round(duration_ms / bin_ms))
+        out_t, out_i = [], []
+        for b in range(n_bins):
+            t, i = st.advance(rates[b] if b < len(rates) else np.zeros(rates.shape[1], np.float32), bin_ms)
+            out_t.append(t)
+            out_i.append(i)
+            if progress and b % 20 == 0:
+                progress(b / n_bins)
+        return np.concatenate(out_t), np.concatenate(out_i)
+
+    def stream(self, driven, seed=0):
+        """Stateful simulation that can be advanced chunk by chunk (closed loop: the next input may depend on
+        the last output). driven: full indices that receive Poisson drive, in the order of the rate vectors."""
+        return Stream(self, driven, seed)
+
+
+class Stream:
+    def __init__(self, brain, driven, seed):
+        self.b, p = brain, brain.p
+        self.drv = brain.full2sim[np.asarray(driven)]
+        assert (self.drv >= 0).all(), 'driven neuron missing from simulation'
+        N, dt = brain.N, p['dt']
+        self.dly, self.rfc = int(round(p['t_dly'] / dt)), int(round(p['t_rfc'] / dt))
+        self.no_rfc = np.zeros(N, bool)
+        self.no_rfc[self.drv] = True
+        self.rng = np.random.default_rng(seed)
+        self.v = np.full(N, p['v0'], np.float32)
+        self.g = np.zeros(N, np.float32)
+        self.ad = np.zeros(N, np.float32)  # adaptation (mV)
+        self.refr = np.zeros(N, np.int16)
+        self.ring = np.zeros((self.dly + 1, N), np.float32)
+        self.s = 0  # global step counter
+
+    def advance(self, rates, ms):
+        """Run `ms` milliseconds with constant Poisson rates (Hz, one per driven neuron).
+        Returns spike step indices (global) and full-brain neuron indices."""
+        b, p = self.b, self.b.p
         dt = p['dt']
-        n_steps = int(round(duration_ms / dt))
-        steps_per_bin = int(round(bin_ms / dt))
-        dly = int(round(p['t_dly'] / dt))
-        rfc = int(round(p['t_rfc'] / dt))
-        kick = p['w_syn'] * p['f_poi']
         dv, dg = dt / p['t_mbr'], np.float32(np.exp(-dt / p['tau']))
         da = np.float32(np.exp(-dt / p['tau_a']))
-
-        drv = np.concatenate([self.full2sim[np.asarray(i)] for i, _ in channels])
-        assert (drv >= 0).all(), 'driven neuron missing from simulation'
-        rates = np.concatenate([np.asarray(r, np.float32) for _, r in channels], axis=1)  # [n_bins, n_driven]
-        rates = np.vstack([rates, np.zeros((1, rates.shape[1]), np.float32)])  # zero drive past the last bin
-        no_rfc = np.zeros(N, bool)
-        no_rfc[drv] = True
-
-        rng = np.random.default_rng(seed)
-        v = np.full(N, p['v0'], np.float32)
-        g = np.zeros(N, np.float32)
-        ad = np.zeros(N, np.float32)  # adaptation (mV)
-        refr = np.zeros(N, np.int16)
-        ring = np.zeros((dly + 1, N), np.float32)
+        kick = p['w_syn'] * p['f_poi']
+        prob = np.asarray(rates, np.float32) * (dt * 1e-3)
+        v, g, ad, refr, ring, drv = self.v, self.g, self.ad, self.refr, self.ring, self.drv
         out_t, out_i = [], []
-        for s in range(n_steps):
-            slot = ring[s % (dly + 1)]
+        for _ in range(int(round(ms / dt))):
+            s = self.s
+            slot = ring[s % (self.dly + 1)]
             g += slot
             slot[:] = 0
             live = refr <= 0
@@ -124,23 +148,22 @@ class Brain:
             g = np.where(live, g * dg, g)
             if p['a_inc']:
                 ad *= da
-            prob = rates[min(s // steps_per_bin, len(rates) - 1)] * (dt * 1e-3)
-            hit = drv[rng.random(len(drv), dtype=np.float32) < prob]
+            hit = drv[self.rng.random(len(drv), dtype=np.float32) < prob]
             v[hit] += kick
             spk = np.flatnonzero(live & (v > p['v_th']))
             if len(spk):
                 v[spk] = p['v0']
                 g[spk] = 0
-                refr[spk[~no_rfc[spk]]] = rfc
+                refr[spk[~self.no_rfc[spk]]] = self.rfc
                 ad[spk] += p['a_inc']
-                starts, ends = self.indptr[spk], self.indptr[spk + 1]
+                starts, ends = b.indptr[spk], b.indptr[spk + 1]
                 lens = ends - starts
                 k = np.repeat(starts - np.cumsum(lens) + lens, lens) + np.arange(lens.sum())
-                ring[(s + dly) % (dly + 1)] += np.bincount(self.col[k], weights=self.w[k], minlength=N).astype(np.float32)
+                ring[(s + self.dly) % (self.dly + 1)] += np.bincount(b.col[k], weights=b.w[k], minlength=b.N).astype(np.float32)
                 out_t.append(np.full(len(spk), s, np.int32))
-                out_i.append(self.keep[spk].astype(np.int32))
-            if progress and s % 2000 == 0:
-                progress(s / n_steps)
+                out_i.append(b.keep[spk].astype(np.int32))
+            self.s += 1
+        self.v, self.g = v, g
         if not out_t:
             return np.zeros(0, np.int32), np.zeros(0, np.int32)
         return np.concatenate(out_t), np.concatenate(out_i)

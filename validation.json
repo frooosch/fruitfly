@@ -4,13 +4,13 @@
   "active": 356,
   "thermo_active": 10394,
   "spikes_after_thermo_offset": 701351,
-  "wall_s": 10.8
+  "wall_s": 11.1
  },
  "stabilized": {
   "mn9_hz": 38,
   "active": 351,
   "thermo_active": 353,
   "spikes_after_thermo_offset": 0,
-  "wall_s": 7.2
+  "wall_s": 7.3
  }
 }

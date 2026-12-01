@@ -41,6 +41,17 @@ Self-checks (each fails loudly if the logic breaks):
 Performance on an Apple M4 laptop: about 3.5 s of CPU per simulated second for the whole brain. The default run
 (20 s window × 5 conditions × 2 seeds) takes about 3–4 minutes on 8 cores. The window can be up to 60 s and 5 seeds.
 
+## Block-world game (closed loop)
+
+`closedloop.py` lets the simulated brain play a small survival game of our own: mobs chase the fly, lava burns.
+Every 50 ms the game is rendered into the fly's 9x16 eye grid, the brain runs 50 ms, and a trained read-out turns
+the activity of neurons downstream of the eyes and band into moves (steer, dodge-jump). The brain itself does not
+learn: the read-out is a ridge-regression decoder trained by imitation of a scripted player (plus one DAgger round),
+like a brain-computer interface. The same decoder then plays with the band off and on; section 4 of the dashboard
+replays the games from `static/world.json`.
+
+    .venv/bin/python closedloop.py      # trains + tests, ~11 min on 4 fast cores
+
 ## Online demo (Vercel)
 
 Vercel and similar hosts can only serve static files, so they cannot run the simulation. `public/` holds a read-only
