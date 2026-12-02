@@ -6,11 +6,11 @@ const S = { meta: null, video: null, events: [], result: null, view: 'B', group:
 const CONDS = ['A', 'B', 'C', 'D', 'S'];
 // plain-language names; the letters stay for exports and the methods
 const COND = {
-  A: { name: 'No band', what: 'Movie only. The baseline everything is compared with.' },
-  B: { name: 'Band in sync', what: 'Movie + band reacting at the right story moments.' },
-  C: { name: 'Band out of sync', what: 'Movie + exactly the same band signal, shifted to the wrong moments.' },
-  D: { name: 'Band too strong', what: 'Movie + band turned up, with a constant background buzz.' },
-  S: { name: 'Band only', what: 'Band signal without the movie. Needed to test whether the two add up.' },
+  A: { name: 'No band', what: 'Movie or song only. The baseline everything is compared with.' },
+  B: { name: 'Band in sync', what: 'Scene + band reacting at the right moments.' },
+  C: { name: 'Band out of sync', what: 'Scene + exactly the same band signal, shifted to the wrong moments.' },
+  D: { name: 'Band too strong', what: 'Scene + band turned up, with a constant background buzz.' },
+  S: { name: 'Band only', what: 'Band signal without the movie or song. Needed to test whether the two add up.' },
 };
 // conditions: 3 validated hues (dataviz dark palette, all-pairs CVD-safe) for the band settings, two greys for the
 // baselines; line dashes and letters stay as a second cue
@@ -26,7 +26,7 @@ const GROUP_NAMES = {
   'in:visual_on': 'Eye input · ON (Mi1, Tm3)', 'in:visual_off': 'Eye input · OFF (Tm1, Tm2)', 'in:auditory': 'Ear input (Johnston’s organ)',
   'in:touch': 'Touch input (band)', 'in:warm': 'Hot-sensing input (band)', 'in:cold': 'Cold-sensing input (band)',
   '2nd:visual': 'Vision, next step', '2nd:auditory': 'Hearing, next step', '2nd:touch': 'Touch, next step', '2nd:thermo': 'Temperature, next step',
-  'integrators': 'Movie + band integrators', 'class:central': 'Central brain', 'class:visual_projection': 'Visual projection',
+  'integrators': 'Scene + band integrators', 'class:central': 'Central brain', 'class:visual_projection': 'Visual projection',
   'class:descending': 'Descending (brain → body)', 'class:motor': 'Motor neurons',
 };
 const gname = (g) => GROUP_NAMES[g] || g;
@@ -187,7 +187,9 @@ $('#eventTable').addEventListener('click', (e) => { const i = e.target.dataset.d
 $('#addEvent').onclick = () => {
   const t = +$('#video').currentTime.toFixed(2), type = $('#newType').value;
   const len = { impact: 0.3, explosion: 0.8, touch: 0.3 }[type] || 3;
-  S.events.push({ type, start: t, end: +(t + len).toFixed(2), intensity: 1, source: 'manual' });
+  const ev = { type, start: t, end: +(t + len).toFixed(2), intensity: 1, source: 'manual' };
+  if (type === 'beat') ev.bpm = S.video.bpm || 120; // detected tempo, or a default for clips without a steady beat
+  S.events.push(ev);
   S.events.sort((a, b) => a.start - b.start); renderEvents(); drawTimeline();
 };
 $('#autoEvents').onclick = async () => { const v = await api('/api/video/' + S.video.id); S.events = v.events.filter((e) => e.source === 'auto'); renderEvents(); drawTimeline(); };
@@ -240,7 +242,7 @@ function setView(c) {
   document.querySelectorAll('#condSeg button').forEach((b) => b.setAttribute('aria-selected', b.dataset.c === c));
   $('#hudCond').textContent = COND[c].name;
   $('#condExplain').textContent = COND[c].what;
-  drawNeural();
+  drawNeural(); if (S.result) explainRaster();
 }
 
 function bandAt(t) {
@@ -265,7 +267,7 @@ function drawBand(t) {
   $('#roPattern').textContent = v ? `${v.pattern} ${v.freq_hz}Hz` : '—';
   const ev = S.events.filter((e) => e.start <= t && t <= e.end).map((e) => S.meta.event_types[e.type].label);
   $('#hudEvent').textContent = ev.length ? ev.join(' · ') : '—';
-  $('#hudCondSub').textContent = S.view === 'A' ? 'band switched off' : S.view === 'S' ? 'band without the movie' : b.preview ? 'preview from cues' : '';
+  $('#hudCondSub').textContent = S.view === 'A' ? 'band switched off' : S.view === 'S' ? 'band without the scene' : b.preview ? 'preview from cues' : '';
   if (S.stage) {
     const f = S.video?.features, i = f ? Math.min(f.n - 1, Math.floor(t * f.fps)) : 0;
     S.stage.update({ vib: Math.min(1.5, b.vib), temp: b.temp, lum: f ? f.luminance[i] : 0.3, on: S.view !== 'A' });
@@ -298,7 +300,7 @@ async function loadResult(id) {
   if (!r.metrics[S.view]) S.view = 'B';
   setView(S.view); drawCompare(); drawTimeline();
 }
-$('#groupSelect').onchange = (e) => { S.group = e.target.value; drawNeural(); drawEla(); };
+$('#groupSelect').onchange = (e) => { S.group = e.target.value; drawNeural(); drawEla(); explainRates(); explainEla(); };
 
 $('#runBtn').onclick = async () => {
   if (!S.video) return;
@@ -389,7 +391,7 @@ hover($('#raster'), (x, y) => {
 
 // ---------------------------------------------------------------- findings in plain language
 const BAR_GROUPS = ['2nd:touch', '2nd:thermo', '2nd:auditory', 'integrators', 'class:central', 'class:descending', 'class:motor'];
-function drawCompare() { drawFindings(); drawBars(); drawEla(); drawTable(); }
+function drawCompare() { drawFindings(); drawBars(); drawEla(); drawTable(); explainAll(); }
 
 function drawFindings() {
   const r = S.result, M = r.metrics, cards = [];
@@ -405,9 +407,9 @@ function drawFindings() {
     'Band in sync minus band out of sync (B − C), response at the annotated movie events, in integrator neurons. Both get exactly the same total stimulation.');
 
   const ii = r.integration?.integrators;
-  if (ii) card('Movie + band together', `${sgn(ii.mean * 100, 0)}%`,
-    ii.mean > 0.05 ? 'More than the movie and the band separately added up: the circuits amplify the combination.'
-      : ii.mean < -0.05 ? 'A little less than the movie and the band separately added up: they partly share the same neurons.'
+  if (ii) card(`${words().thing[0].toUpperCase() + words().thing.slice(1)} + band together`, `${sgn(ii.mean * 100, 0)}%`,
+    ii.mean > 0.05 ? `More than the ${words().thing} and the band separately added up: the circuits amplify the combination.`
+      : ii.mean < -0.05 ? `A little less than the ${words().thing} and the band separately added up: they partly share the same neurons.`
         : 'About the same as the movie and the band added up.',
     `(B − (A + S)) / (A + S) at movie events, integrator neurons. ${fmt(ii.mean, 2)} ± ${fmt(ii.sd, 2)} across repeats.`);
 
@@ -457,7 +459,7 @@ function drawBars() {
       hits.push({ x, x2: x + bw + 3, y: py, y2: py + ph, g, c, v });
     });
     ctx.fillStyle = css('--ink-2'); ctx.textAlign = 'center'; ctx.font = '11px Inter, sans-serif';
-    ctx.fillText(gname(g).replace(', next step', '').replace(' (brain → body)', '').replace('Movie + band ', '').slice(0, 16), px + gw / 2, y1 + 27);
+    ctx.fillText(gname(g).replace(', next step', '').replace(' (brain → body)', '').replace('Scene + band ', '').slice(0, 16), px + gw / 2, y1 + 27);
   });
   cv._hits = hits;
 }
@@ -493,6 +495,101 @@ function drawTable() {
   }).join('')}${r.latency_ms ? `<td>${r.latency_ms[g] ?? '—'}</td>` : ''}${r.integration ? `<td>${r.integration[g] ? fmt(r.integration[g].mean) : '—'}</td>` : ''}</tr>`).join('');
   const glob = ['total_spikes', 'active_neurons', 'mean_rate', 'synq_drive', 'movie_drive'].map((k) => `<tr><td><b>${k.replace('_', ' ')}</b></td>${conds.map((c) => `<td colspan="2">${fmt(M[c][k].mean, k === 'mean_rate' ? 3 : 0)} ± ${fmt(M[c][k].sd, k === 'mean_rate' ? 3 : 0)}</td>`).join('')}</tr>`).join('');
   $('#metricTable').innerHTML = head + glob + rows;
+}
+
+// ---------------------------------------------------------------- plain-language reading under each chart
+// Every number is computed from the loaded result; the wording only picks between pre-written readings.
+const avg = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+const pct = (b, a) => (a > 0 ? (b / a - 1) * 100 : null);
+const sgnp = (x) => (x === null || !isFinite(x) ? '—' : `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(Math.abs(x) < 10 ? 1 : 0)}%`);
+const hz = (x) => (x === null || x === undefined || !isFinite(x) ? '—' : fmt(Math.abs(x) < 0.005 ? 0 : x, Math.abs(x) < 1 ? 2 : 1)); // no '-0.0', 2 decimals below 1 Hz
+const argmax = (a) => a.reduce((k, x, i) => (x > a[k] ? i : k), 0);
+const music = () => S.result.events.some((e) => e.type === 'beat');
+const words = () => (music() ? { thing: 'song', moments: 'drum hits and bar starts', what: 'music' } : { thing: 'movie', moments: 'story moments', what: 'movie' });
+function box(el, result, meaning) { el.innerHTML = `<p><span class="tag">Result</span>${result}</p><p><span class="tag">What it means</span>${meaning}</p>`; }
+function cueTimes(r) { // mirrors experiment.cue_times: every cue start, plus every bar of a music beat
+  const t = new Set();
+  r.events.forEach((e) => { t.add(+e.start.toFixed(3)); if (e.type === 'beat' && e.bpm) for (let x = e.start + 240 / e.bpm; x < e.end - 1e-6; x += 240 / e.bpm) t.add(+x.toFixed(3)); });
+  return [...t];
+}
+function tapBins(r, cmds) { // 50 ms bins that hold a band tap on the beat
+  const bins = new Set();
+  cmds.filter((c) => c.pattern === 'beat').forEach((c) => { for (let x = c.t; x < c.t + c.duration; x += 60 / c.bpm) bins.add(Math.floor(x / 0.05)); });
+  return bins;
+}
+function explainAll() { explainRates(); explainEla(); explainBars(); explainRaster(); }
+
+function explainRates() {
+  const r = S.result, g = S.group in r.group_sizes ? S.group : 'integrators', R = r.rates_50ms, w = words();
+  const m = (c) => (R[c] ? avg(R[c][g]) : null), [A, B, C, D] = ['A', 'B', 'C', 'D'].map(m);
+  const i = argmax(R.B[g]), tp = i * 0.05;
+  const cue = r.events.filter((e) => e.start <= tp && tp <= e.end).map((e) => S.meta.event_types[e.type].label.toLowerCase())[0];
+  let res = `<b>${gname(g)}</b> averaged <b>${hz(B)} Hz</b> with the band in sync and ${hz(A)} Hz with no band (${sgnp(pct(B, A))}). Out of sync: ${hz(C)} Hz. Too strong: ${hz(D)} Hz. Highest point in sync: ${hz(R.B[g][i])} Hz at ${(r.params.t_start + tp).toFixed(2)} s${cue ? `, during ${/^[aeiou]/.test(cue) ? 'an' : 'a'} ${cue}` : ''}.`;
+  let mean;
+  if (g.startsWith('in:')) {
+    mean = ['in:touch', 'in:warm', 'in:cold'].includes(g)
+      ? 'This is the band’s own signal entering the brain, not the brain’s reaction. It is zero with no band, and higher with the band too strong by design.'
+      : `This is raw input from the ${w.thing}. It is identical in every setting by design (same random draws), so it shows what the brain is fed, not an effect of the band.`;
+  } else {
+    const d = pct(B, A);
+    mean = Math.abs(d) < 3 ? `The band hardly changes this area overall. It mostly follows the ${w.thing}.`
+      : d > 0 ? `The band adds about ${sgnp(d)} activity here on top of the ${w.thing}.` : `The band lowers activity here (${sgnp(d)}), so the extra touch input partly inhibits this area.`;
+    if (C !== null && Math.abs(pct(B, C)) < 3) mean += ` In sync and out of sync average out the same, as they should: both deliver exactly the same buzz. Timing only shows at the ${w.moments} (next chart).`;
+  }
+  if (music() && !g.startsWith('in:') && R.C) {
+    const bins = tapBins(r, r.commands), lock = (s) => { const on = [], off = []; s.forEach((v, k) => (bins.has(k) ? on : off).push(v)); return avg(on) / (avg(off) || 1e-9); };
+    const lB = lock(R.B[g]), lC = lock(R.C[g]);
+    res += ` Beat lock: in the 50 ms right after each drum beat this area fired <b>${fmt(lB, 2)}×</b> its in-between rate with the band in sync, ${fmt(lC, 2)}× out of sync.`;
+    mean += lB > 1.1 && lB > lC + 0.05 ? ' With the band in sync this area pulses with the drums: what the fly hears and what it feels arrive together.'
+      : ' This area does not pulse noticeably more with the drums when the band is in sync.';
+  }
+  box($('#ratesExplain'), res, mean);
+}
+
+function explainEla() {
+  const r = S.result, w = words(), g = r.event_locked.B && r.event_locked.B[S.group] ? S.group : 'integrators';
+  const jump = (c) => { const s = r.event_locked[c] && r.event_locked[c][g]; if (!s || !s.length) return null; const post = s.slice(10, 21), k = argmax(post); return { d: post[k] - avg(s.slice(0, 10)), ms: k * 50 }; };
+  const [A, B, C] = ['A', 'B', 'C'].map(jump);
+  if (!B) { $('#elaExplain').innerHTML = ''; return; }
+  const n = cueTimes(r).filter((t) => t >= 0.5 && t + 1.5 <= r.duration).length;
+  const res = `Averaged over ${n} ${w.moments}, <b>${gname(g)}</b> rose by <b>${hz(B.d)} Hz</b> within half a second with the band in sync (peak ${B.ms} ms after the cue), ${A ? hz(A.d) : '—'} Hz with no band and ${C ? hz(C.d) : '—'} Hz out of sync.`;
+  let mean = A && B.d > A.d * 1.1 + 0.2 ? `The band makes these moments land harder in the brain than the ${w.thing} alone.` : `At these moments the band adds little beyond the ${w.thing} itself.`;
+  if (C) mean += B.d > C.d + 0.2 ? ' Timing matters: exactly the same buzz at the wrong time (out of sync) gives a smaller jump.'
+    : C.d > B.d + 0.2 ? ' The out-of-sync band gave the bigger jump here, so in this area timing did not help.' : ' In sync and out of sync jump about the same here.';
+  box($('#elaExplain'), res, mean);
+}
+
+function explainBars() {
+  const r = S.result, M = r.metrics, w = words(); if (!M.A || !M.B) return;
+  const d = BAR_GROUPS.map((g) => ({ g, a: M.A.group_rate[g].mean, b: M.B.group_rate[g].mean, d: pct(M.B.group_rate[g].mean, M.A.group_rate[g].mean) })).filter((x) => x.d !== null);
+  const chg = (x) => (x.a < 0.2 ? `${hz(x.a)} → ${hz(x.b)} Hz` : sgnp(x.d)); // ponytail: % from a near-silent baseline reads as +5000%, show Hz instead
+  const up = d.filter((x) => x.d > 3).sort((a, b) => b.d - a.d), flat = d.filter((x) => Math.abs(x.d) <= 3);
+  const short = (g) => gname(g).replace(', next step', ' (2nd step)').replace(' (brain → body)', '');
+  let res = up.length ? `With the band in sync, the biggest increases are ${up.slice(0, 3).map((x) => `<b>${short(x.g)} ${chg(x)}</b>`).join(', ')}.` : 'With the band in sync, no area changes by more than 3%.';
+  if (flat.length) res += ` ${flat.map((x) => short(x.g)).join(', ')} stay within 3%.`;
+  let mean = `The band’s signal enters through touch neurons and spreads from there${flat.length ? `; areas that stay flat are driven by the ${w.thing} alone` : ''}.`;
+  if (M.D) {
+    const t = '2nd:touch', dB = M.B.group_rate[t].mean - M.A.group_rate[t].mean, dD = M.D.group_rate[t].mean - M.A.group_rate[t].mean;
+    const drive = M.D.synq_drive.mean / M.B.synq_drive.mean;
+    if (dB > 0 && isFinite(drive)) {
+      const sat = dD / dB < 0.8 * drive;
+      res += ` Too strong pushes ${hz(drive)}× more buzz in, ${sat ? 'but raises touch neurons only' : 'and raises touch neurons'} ${hz(dD / dB)}× as much.`;
+      mean += sat ? ' More is not better: the extra buzz is partly absorbed (the circuit saturates), and the constant background buzz adds activity even when nothing happens.'
+        : ' Turning the band up passes through about in proportion here.';
+    }
+  }
+  box($('#barsExplain'), res, mean);
+}
+
+function explainRaster() {
+  const r = S.result, c = S.view, w = words(), sp = r.raster.spikes[c], spA = r.raster.spikes.A; if (!sp || !spA) return;
+  const per = {}; r.raster.neurons.forEach((nn, i) => { per[nn.group] ??= [0, 0]; per[nn.group][0] += sp[i].length; per[nn.group][1] += spA[i].length; });
+  const tot = Object.values(per).reduce((s, x) => s + x[0], 0), totA = Object.values(per).reduce((s, x) => s + x[1], 0);
+  const best = Object.entries(per).filter(([g]) => !g.startsWith('in:')).sort((a, b) => Math.abs(b[1][0] - b[1][1]) - Math.abs(a[1][0] - a[1][1]))[0];
+  const res = c === 'A' ? `This is the baseline: ${tot.toLocaleString()} spikes in this ${r.raster.neurons.length}-neuron sample from the ${w.thing} alone.`
+    : `In this ${r.raster.neurons.length}-neuron sample, <b>${COND[c].name.toLowerCase()}</b> gave ${tot.toLocaleString()} spikes against ${totA.toLocaleString()} with no band (${sgnp(pct(tot, totA))}).${best ? ` Biggest difference outside the inputs: ${gname(best[0])}, ${best[1][0]} vs ${best[1][1]} spikes.` : ''}`;
+  const mean = `Each tick is one simulated spike of a real FlyWire neuron. Vertical stripes are many neurons firing together, which line up with ${music() ? 'the drum hits of the song' : 'sudden changes in the movie'}. Switch the setting at the top to compare.`;
+  box($('#rasterExplain'), res, mean);
 }
 
 // ---------------------------------------------------------------- loop

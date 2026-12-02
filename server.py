@@ -23,12 +23,15 @@ VID.mkdir(parents=True, exist_ok=True)
 RES.mkdir(parents=True, exist_ok=True)
 ID = re.compile(r'^[0-9a-f]{12}$')
 MAX_UPLOAD = 4 << 30
+AUDIO = ('.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg', '.opus')
+# filled waveform, white on black, 20 fps: loud hits light up large parts of the fly's 9x16 eye grid
+VISUALIZER = '[0:a]showwaves=s=640x360:mode=cline:rate=20:colors=white:scale=sqrt,format=yuv420p[v]'
 JOBS, RUN_LOCK = {}, threading.Lock()
 
 
 def load_features(vid):
     z = np.load(VID / f'{vid}.features.npz')
-    f = {k: z[k] for k in z.files}
+    f = {k: (z[k].item() if z[k].ndim == 0 else z[k]) for k in z.files}  # scalars (fps, n, bpm…) as numbers
     f['fps'], f['n'] = int(f['fps']), int(f['n'])
     f['duration'] = f['n'] / f['fps']
     return f
@@ -36,6 +39,12 @@ def load_features(vid):
 
 def meta(vid):
     return json.loads((VID / f'{vid}.json').read_text())
+
+
+def dump_result(out):
+    """JSON for the browser: NaN/inf (e.g. a cue too close to the start to have a baseline) become null."""
+    txt = json.dumps(out, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o))
+    return json.dumps(json.loads(txt, parse_constant=lambda c: None))
 
 
 def run_job(job, vid, events, params):
@@ -46,7 +55,7 @@ def run_job(job, vid, events, params):
                         progress=lambda p, m='': job.update(progress=round(p, 3), msg=m))
             out.update(video_id=vid, video_name=meta(vid)['name'], job_id=job['id'],
                        created=time.strftime('%Y-%m-%d %H:%M:%S'))
-            (RES / f"{job['id']}.json").write_text(json.dumps(out, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)))
+            (RES / f"{job['id']}.json").write_text(dump_result(out))
             job.update(state='done', progress=1.0)
         except Exception as e:
             traceback.print_exc()
@@ -183,7 +192,8 @@ class H(SimpleHTTPRequestHandler):
             if not 0 < n <= MAX_UPLOAD:
                 return self.send_json({'error': 'empty or too large'}, 413)
             name = Path(urllib.parse.unquote(self.headers.get('X-Filename', 'video.mp4'))).name[:200]
-            ext = Path(name).suffix.lower() if Path(name).suffix.lower() in ('.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi') else '.mp4'
+            sfx = Path(name).suffix.lower()
+            ext = sfx if sfx in ('.mp4', '.mov', '.m4v', '.webm', '.mkv', '.avi') + AUDIO else '.mp4'
             vid = uuid.uuid4().hex[:12]
             path = VID / f'{vid}.video{ext}'
             with path.open('wb') as fh:
@@ -195,6 +205,15 @@ class H(SimpleHTTPRequestHandler):
                     fh.write(chunk)
                     left -= len(chunk)
             playable = ext in ('.mp4', '.m4v', '.webm', '.mov')
+            if ext in AUDIO:  # music: the fly watches a waveform visualizer while it hears the track
+                out = VID / f'{vid}.video.mp4'
+                ok = subprocess.run([E.FFMPEG, '-v', 'error', '-i', str(path), '-filter_complex', VISUALIZER, '-map', '[v]',
+                                     '-map', '0:a', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest',
+                                     str(out)]).returncode == 0
+                path.unlink()
+                if not ok:
+                    return self.send_json({'error': 'could not decode the audio file'}, 400)
+                return self.ingest(vid, out, name)
             if not playable:  # transcode for the browser player; features still come from the original
                 out = VID / f'{vid}.video.mp4'
                 ok = subprocess.run([E.FFMPEG, '-v', 'error', '-i', str(path), '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
@@ -248,7 +267,7 @@ class H(SimpleHTTPRequestHandler):
             return self.send_json({'error': f'could not decode video: {e}'}, 400)
         np.savez(VID / f'{vid}.features.npz', **feat)
         m = dict(id=vid, name=name, duration=feat['duration'], uploaded=time.time(),
-                 events=E.detect_events(feat))
+                 bpm=feat['bpm'] if feat['beat_strength'] >= E.BEAT_MIN else None, events=E.detect_events(feat))
         (VID / f'{vid}.json').write_text(json.dumps(m))
         return self.send_json(dict(m, features=E.public(feat)))
 

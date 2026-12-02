@@ -136,6 +136,10 @@ details.adv[open] > summary { margin-bottom: 12px; }
 .finding .v { font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
 .finding .d { font-size: 13px; color: var(--ink-2); }
 .finding details { font-size: 11.5px; color: var(--muted); } .finding summary { cursor: pointer; }
+/* plain-language reading under each chart */
+.explain { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.explain p { margin: 0; } .explain b { color: var(--ink); font-weight: 600; }
+.explain .tag { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
 .chart-card { margin: 0; border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; background: var(--bg); }

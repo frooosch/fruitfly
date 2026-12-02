@@ -188,6 +188,17 @@ def latency(diff, onsets, max_s=0.5):
     return round(float(hit[0] * E.BIN_MS), 1) if len(hit) else None
 
 
+def cue_times(events):
+    """Moments the brain's response is measured at: each cue's start, and for a music beat every bar (4 beats)."""
+    t = set()
+    for e in events:
+        t.add(round(e['start'], 3))
+        if e['type'] == 'beat' and e.get('bpm'):
+            bar = 4 * 60 / float(e['bpm'])
+            t.update(round(float(x), 3) for x in np.arange(e['start'] + bar, e['end'] - 1e-6, bar))
+    return sorted(t)
+
+
 def analyse(res, events, cmds, prm, feat, vib, temp):
     conds = list(dict.fromkeys(r['cond'] for r in res))
     trials = sorted({r['trial'] for r in res})
@@ -195,7 +206,7 @@ def analyse(res, events, cmds, prm, feat, vib, temp):
     R = {c: {g: np.mean([r['rates'][g] for r in res if r['cond'] == c], 0) for g in G} for c in conds}
     Rt = {c: {g: [r['rates'][g] for r in res if r['cond'] == c] for g in G} for c in conds}
     synq_on = sorted({c['t'] for c in cmds})
-    movie_on = sorted({e['start'] for e in events})
+    movie_on = cue_times(events)
     dur = len(vib) * E.BIN_MS / 1000
     c_on = sorted({c['t'] for c in shifted(cmds, prm['shift_s_used'], dur)})
 

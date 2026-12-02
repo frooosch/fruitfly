@@ -22,7 +22,7 @@
   <!-- STAGE -->
   <section id="stage" class="stage">
     <div class="stage-main">
-      <canvas id="fly3d" aria-label="3D view: a fruit fly wearing the SYNQ band watches the movie"></canvas>
+      <canvas id="fly3d" aria-label="3D view: a fruit fly wearing the SYNQ band watches the movie or song"></canvas>
       <div class="hud tl"><span class="eyebrow">Viewing</span><b id="hudCond">Band in sync</b><span id="hudCondSub" class="muted small"></span></div>
       <dl class="hud tr">
         <div><dt>Vibration</dt><dd id="roVib">0%</dd></div>
@@ -56,11 +56,11 @@
 
   <!-- 1 SCENE -->
   <section id="scene" class="block">
-    <div class="block-h"><span class="step">1</span><div><h2>Choose a scene</h2><p class="muted">Upload a clip or paste a link. The movie is analysed for sound, motion and light, and story cues are suggested.</p></div></div>
+    <div class="block-h"><span class="step">1</span><div><h2>Choose a scene</h2><p class="muted">Upload a clip or a song, or paste a link. It is analysed for sound, motion and light, and cues are suggested. For music, the band taps on the beat and the fly watches a waveform visualizer.</p></div></div>
     <div class="row gap wrap">
       <select id="videoSelect" aria-label="Video"></select>
-      <label class="btn live-only" for="upload">Upload video</label>
-      <input type="file" id="upload" accept="video/*" hidden>
+      <label class="btn live-only" for="upload">Upload video or song</label>
+      <input type="file" id="upload" accept="video/*,audio/*" hidden>
       <form id="urlForm" class="row gap live-only"><input id="urlIn" type="url" placeholder="Paste a YouTube or video link" aria-label="Video link" required><button class="btn">Load link</button></form>
     </div>
     <div class="grid-2">
@@ -109,22 +109,26 @@
         <figure class="chart-card wide">
           <figcaption><b>Activity over time</b><select id="groupSelect" aria-label="Brain area"></select></figcaption>
           <canvas id="rates" class="chart" height="240"></canvas><div class="legend" id="ratesLegend"></div>
-          <p class="muted small">Average firing rate of the chosen neurons in each setting. The vertical line follows the movie.</p>
+          <p class="muted small">Average firing rate of the chosen neurons in each setting. The vertical line follows the playback.</p>
+          <div class="explain" id="ratesExplain"></div>
         </figure>
         <figure class="chart-card">
           <figcaption><b>Response to story moments</b></figcaption>
           <canvas id="ela" class="chart" height="220"></canvas><div class="legend" id="elaLegend"></div>
           <p class="muted small" id="elaName"></p>
+          <div class="explain" id="elaExplain"></div>
         </figure>
         <figure class="chart-card">
           <figcaption><b>Average activity by brain area</b></figcaption>
           <canvas id="bars" class="chart" height="220"></canvas>
           <p class="muted small">Each area has its own scale. Thin lines show spread across repeats.</p>
+          <div class="explain" id="barsExplain"></div>
         </figure>
       </div>
       <details class="adv"><summary>Spike raster</summary>
         <p class="muted small">Every tick is one spike. A fixed sample of neurons per area, picked from wiring, not activity (first repeat).</p>
-        <canvas id="raster" class="chart" height="320"></canvas></details>
+        <canvas id="raster" class="chart" height="320"></canvas>
+        <div class="explain" id="rasterExplain"></div></details>
       <details class="adv"><summary>All numbers</summary><div class="tablewrap"><table id="metricTable"></table></div></details>
     </div>
   </section>

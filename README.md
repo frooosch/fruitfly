@@ -52,6 +52,21 @@ replays the games from `static/world.json`.
 
     .venv/bin/python closedloop.py      # trains + tests, ~11 min on 4 fast cores
 
+## Music
+
+Songs can be uploaded too (mp3, wav, m4a, flac, ogg). The fly hears the track and watches a waveform visualizer made
+from it; the band gets a **Music beat** cue that taps 60 ms on every beat. Tempo and beat phase come from the
+autocorrelation of a 10 ms onset envelope (`engine.tempo`), so the taps land on the drums. For a beat cue, the
+brain's response is measured at the start of every bar, plus any hits you mark. Out of sync then means the same
+taps between the drums.
+
+Demo track: `samples/make_thrash.py` writes an original 20 s thrash-metal track at 212 BPM, the tempo of
+"Master of Puppets". Only the tempo and style are borrowed. The riff, drums and sound are synthesised, so it can be
+published. To try the real song, upload your own copy in the local lab; do not export that run to the public demo.
+
+Under every chart the dashboard writes a **Result** (numbers read from the run) and **What it means** (a reading
+chosen from those numbers), for movies and music alike.
+
 ## Online demo (Vercel)
 
 Vercel and similar hosts can only serve static files, so they cannot run the simulation. `public/` holds a read-only

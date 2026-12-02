@@ -40,7 +40,9 @@ def extract_features(path):
     logb = np.log(band + 1e-4)
     gh, gw = GRID
     coarse = gray.reshape(n, gh, h // gh, gw, w // gw).mean((2, 4))
+    bpm, beat_strength, beat_phase = tempo(audio.ravel(), sr)
     return {
+        'bpm': bpm, 'beat_strength': beat_strength, 'beat_phase': beat_phase,
         'fps': FPS, 'n': n, 'duration': n / FPS,
         'luminance': gray.mean((1, 2)),
         'motion': np.r_[0, np.abs(np.diff(gray, axis=0)).mean((1, 2))],
@@ -51,6 +53,35 @@ def extract_features(path):
         'onset': np.r_[0, np.maximum(np.diff(logb), 0)],
         'coarse': coarse,  # [n, 9, 16] luminance per retinotopic patch
     }
+
+
+def tempo(audio, sr, lo=70, hi=240):
+    """Tempo from the autocorrelation of a 10 ms onset envelope. Returns (bpm, strength 0-1, phase s): strength is
+    the normalised autocorrelation peak, high for steady drums, low for speech or film sound; phase is the time of
+    the first beat, so band taps land on the drums rather than between them."""
+    hop = sr // 100
+    m = len(audio) // hop
+    if m < 300:  # under 3 s: no reliable tempo
+        return 0.0, 0.0, 0.0
+    env = np.log(np.sqrt((audio[:m * hop].reshape(m, hop) ** 2).mean(1)) + 1e-4)
+    on = np.maximum(np.diff(env), 0)
+    on -= on.mean()
+    ac = np.correlate(on, on, 'full')[len(on) - 1:]
+    if ac[0] <= 0:
+        return 0.0, 0.0, 0.0
+    lags = np.arange(int(6000 / hi), int(6000 / lo) + 1)
+    k = lags[np.argmax(ac[lags])]
+    if k in (lags[0], lags[-1]):  # peak on the search edge: no tempo inside the range
+        return 0.0, 0.0, 0.0
+    h = int(round(k / 2))
+    if h - 1 >= lags[0] and ac[h - 1:h + 2].sum() >= 0.7 * ac[k]:  # double tempo almost as strong (its peak can
+        k = h - 1 + int(np.argmax(ac[h - 1:h + 2]))                    # split over two 10 ms lags): tap every beat
+    y0, y1, y2 = ac[k - 1:k + 2]
+    lag = k + 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if y0 - 2 * y1 + y2 < 0 else k  # parabolic peak, sub-10 ms
+    # ponytail: plain autocorrelation; may still pick half tempo on sparse drums, which stays on the beat
+    grid = np.arange(0, m - 1 - lag, lag)
+    phase = max(range(int(np.ceil(lag))), key=lambda f: on[np.round(f + grid).astype(int).clip(0, len(on) - 1)].sum())
+    return round(float(6000 / lag), 1), round(float(ac[k] / ac[0]), 3), round(phase / 100, 3)  # onset bins trail the hit by ~10-20 ms; this keeps taps within ~20 ms
 
 
 def public(feat):
@@ -72,6 +103,9 @@ def _segments(mask, min_len, fps=FPS):
                 out.append((start / fps, i / fps))
             start = None
     return out
+
+
+BEAT_MIN = 0.3  # autocorrelation strength above which a clip counts as music with a steady beat
 
 
 def detect_events(feat):
@@ -104,6 +138,13 @@ def detect_events(feat):
             (np.convolve(rms, np.ones(k) / k, 'same') < np.quantile(rms, 0.3) + 1e-6)
     for a, b in _segments(quiet, 3):
         ev.append(dict(type='calm', start=round(a, 2), end=round(b, 2)))
+    if feat.get('beat_strength', 0) >= BEAT_MIN:  # steady music: the band pulses with the beat while it is loud
+        k = FPS
+        loud_on = np.convolve(rms, np.ones(k) / k, 'same') > 0.5 * np.median(rms[rms > 0]) if rms.any() else rms > 1
+        per, ph = 60 / float(feat['bpm']), float(feat.get('beat_phase', 0))
+        for a, b in _segments(loud_on, 2):
+            a = ph + np.ceil((a - ph) / per - 0.5) * per  # snap the start onto the nearest beat
+            ev.append(dict(type='beat', start=round(max(a, 0), 3), end=round(b, 2), bpm=float(feat['bpm'])))
     for e in ev:
         e.update(source='auto', intensity=1.0)
     return sorted(ev, key=lambda e: e['start'])
@@ -120,6 +161,7 @@ EVENT_TYPES = {
     'cold':      dict(pattern='none', intensity=0.0, freq=0, thermal=-4.0, label='Snow / cold'),
     'calm':      dict(pattern='none', intensity=0.0, freq=0, thermal=0.0, label='Calm (no stimulation)'),
     'touch':     dict(pattern='pulse', intensity=0.6, freq=180, thermal=0.0, label='Human cue: touch'),
+    'beat':      dict(pattern='beat', intensity=0.6, freq=120, thermal=0.0, label='Music beat'),
 }
 
 
@@ -133,6 +175,8 @@ def commands(events):
         if t['pattern'] != 'none':
             out.append(dict(t=e['start'], event=e['type'], stim='vibration', pattern=t['pattern'],
                             intensity=round(t['intensity'] * k, 3), freq_hz=t['freq'], duration=dur))
+            if t['pattern'] == 'beat':
+                out[-1]['bpm'] = float(e.get('bpm') or 120)
         if t['thermal']:
             out.append(dict(t=e['start'], event=e['type'], stim='thermal', target_c=round(t['thermal'] * k, 2),
                             duration=dur))
@@ -159,6 +203,7 @@ def band_signals(cmds, duration, peltier_tau=1.5):
             'pulse': (u < 0.15).astype(float),
             'heartbeat': ((u % (60 / 72) < 0.08) | ((u % (60 / 72) >= 0.25) & (u % (60 / 72) < 0.33))).astype(float),
             'ramp': (0.3 + 0.7 * u / d) * ((u * (1 + 3 * u / d)) % 1 < 0.15),
+            'beat': ((u % (60 / c.get('bpm', 120))) < 0.06).astype(float),  # 60 ms tap on every beat
         }[c['pattern']]
         vib[on] = np.maximum(vib[on], c['intensity'] * shape)
     temp = np.zeros(n, np.float32)
@@ -256,4 +301,17 @@ if __name__ == '__main__':
     vib, temp = band_signals(cm, 8)
     assert vib[100] > 0.9 and vib[50] == 0 and vib[300] == 0
     assert 3.5 < temp[590] < 4.0 + 1e-6 and temp[790] < temp[590] and temp[150] > 0
+    cm = commands([dict(type='beat', start=0, end=2, bpm=120)])
+    vib, _ = band_signals(cm, 2)
+    assert vib[0] > 0.5 and vib[10] == 0 and vib[50] > 0.5 and vib[60] == 0, 'beat taps every 0.5 s at 120 bpm'
+    sr = 8000  # click track at 150 bpm -> tempo found (or its half/double), strong beat; noise -> weak beat
+    clicks = np.zeros(sr * 10, np.float32)
+    for t in np.arange(0, 10, 0.4):
+        clicks[int(t * sr):int(t * sr) + 200] = 0.8
+    bpm, st, ph = tempo(clicks + 0.01 * np.random.default_rng(0).standard_normal(len(clicks)).astype(np.float32), sr)
+    assert min(abs(bpm - x) for x in (75, 150, 300)) < 4 and st > BEAT_MIN, (bpm, st)
+    clicks = np.roll(clicks, int(0.13 * sr))  # first click at 0.13 s -> phase 0.13 (or +k beats)
+    ph = tempo(clicks, sr)[2]
+    assert min(abs(ph - 0.13 - k * 0.4) for k in range(3)) < 0.02, ph
+    assert tempo(np.random.default_rng(1).standard_normal(sr * 10).astype(np.float32), sr)[1] < BEAT_MIN
     print('engine OK')
